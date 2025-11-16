@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Спіймай квадрат</title>
+    <style>
+        body {
+            margin: 0;
+            background: #111;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            font-family: Arial;
+            color: white;
+            overflow: hidden;
+        }
+
+        #gameBox {
+            width: 650px;
+            height: 450px;
+            background: #222;
+            border: 3px solid #0f0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #square {
+            width: 60px;
+            height: 60px;
+            background: red;
+            position: absolute;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: transform 0.1s, background 0.2s;
+        }
+
+        #info {
+            margin: 15px;
+            font-size: 24px;
+        }
+
+        #startBtn, #restartBtn {
+            padding: 10px 25px;
+            background: #0f0;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            margin-bottom: 10px;
+            display: none;
+        }
+
+        #startBtn.show, #restartBtn.show {
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+
+<div id="info">Натисніть «Старт»</div>
+<button id="startBtn" class="show">Старт</button>
+<button id="restartBtn">Перезапустити</button>
+
+<div id="gameBox">
+    <div id="square"></div>
+</div>
+
+<script>
+let score = 0;
+let timeLeft = 30;
+let playing = false;
+
+const info = document.getElementById("info");
+const square = document.getElementById("square");
+const gameBox = document.getElementById("gameBox");
+const startBtn = document.getElementById("startBtn");
+const restartBtn = document.getElementById("restartBtn");
+
+// Випадковий колір
+function randomColor() {
+    return "rgb(" + 
+        Math.floor(Math.random() * 255) + "," +
+        Math.floor(Math.random() * 255) + "," +
+        Math.floor(Math.random() * 255) + ")";
+}
+
+// Переміщення квадрата
+function moveSquare() {
+    const maxX = gameBox.clientWidth - 60;
+    const maxY = gameBox.clientHeight - 60;
+
+    square.style.left = Math.random() * maxX + "px";
+    square.style.top = Math.random() * maxY + "px";
+}
+
+// Клік по квадрату
+square.addEventListener("click", () => {
+    if (!playing) return;
+
+    score++;
+    info.textContent = `Очки: ${score} | Час: ${timeLeft}`;
+
+    square.style.background = randomColor();
+    square.style.transform = "scale(1.2)";
+    setTimeout(() => square.style.transform = "scale(1)", 120);
+
+    moveSquare();
+});
+
+// Старт гри
+startBtn.addEventListener("click", () => {
+    startBtn.classList.remove("show");
+    restartBtn.style.display = "none";
+
+    score = 0;
+    timeLeft = 30;
+    playing = true;
+
+    info.textContent = `Очки: 0 | Час: 30`;
+    moveSquare();
+
+    // Таймер
+    let timer = setInterval(() => {
+        if (!playing) { clearInterval(timer); return; }
+
+        timeLeft--;
+        info.textContent = `Очки: ${score} | Час: ${timeLeft}`;
+
+        if (timeLeft <= 0) {
+            clearInterval(timer);
+            playing = false;
+            info.textContent = `Час вийшов! Ваш результат: ${score}`;
+            restartBtn.classList.add("show");
+        }
+    }, 1000);
+
+    // Рух квадрата кожні 600 мс
+    let move = setInterval(() => {
+        if (!playing) { clearInterval(move); return; }
+        moveSquare();
+    }, 600);
+});
+
+// Перезапуск
+restartBtn.addEventListener("click", () => {
+    restartBtn.classList.remove("show");
+    startBtn.classList.add("show");
+    info.textContent = "Натисніть «Старт»";
+});
+</script>
